@@ -978,3 +978,46 @@ def test_subclass_with_own_union() -> None:
     # Child should find its own Union (NESTED), not inherit the parent's (FLAT)
     assert len(child_unions) == 1
     assert child_unions[0].style == Union.NESTED
+
+
+def test_serialize_defaults_on_field_annotation() -> None:
+    from databind.core.settings import Priority
+    from databind.json import dump
+
+    @dataclasses.dataclass
+    class Metadata:
+        name: str
+        namespace: t.Annotated[str, SerializeDefaults(False)] = ""
+        labels: t.Dict[str, str] = dataclasses.field(default_factory=dict)
+        annotations: t.Dict[str, str] = dataclasses.field(default_factory=dict)
+
+    assert dump(Metadata(name="a"), Metadata) == {"name": "a", "labels": {}, "annotations": {}}
+    assert dump(Metadata(name="a", namespace="default"), Metadata) == {
+        "name": "a",
+        "namespace": "default",
+        "labels": {},
+        "annotations": {},
+    }
+
+    # Field annotation SerializeDefaults(True) overrides schema-level SerializeDefaults(False).
+    @dataclasses.dataclass
+    class OverrideTrue:
+        a: str = "x"
+        b: t.Annotated[str, SerializeDefaults(True)] = "y"
+
+    assert dump(OverrideTrue(), t.Annotated[OverrideTrue, SerializeDefaults(False)]) == {"b": "y"}
+    assert dump(OverrideTrue(), OverrideTrue, settings=[SerializeDefaults(False)]) == {"b": "y"}
+
+    # Schema-level annotation wins over lower-specificity global setting for unannotated fields.
+    assert dump(
+        OverrideTrue(),
+        t.Annotated[OverrideTrue, SerializeDefaults(False)],
+        settings=[SerializeDefaults(True)],
+    ) == {"b": "y"}
+
+    # High-priority global setting still overrides normal-priority field annotation.
+    assert dump(
+        Metadata(name="a"),
+        Metadata,
+        settings=[SerializeDefaults(True, priority=Priority.HIGH)],
+    ) == {"name": "a", "namespace": "", "labels": {}, "annotations": {}}

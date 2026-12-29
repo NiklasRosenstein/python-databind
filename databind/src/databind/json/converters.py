@@ -483,7 +483,7 @@ class SchemaConverter(Converter):
             if not is_instance:
                 raise ConversionError.expected(self, ctx, schema.type)
 
-        serialize_defaults = (ctx.get_setting(SerializeDefaults) or SerializeDefaults(self.serialize_defaults)).enabled
+        schema_serialize_defaults = ctx.get_setting(SerializeDefaults)
         result = self.json_mapping_type()
 
         def _get_field_value(field_name: str, field: Field) -> t.Any:
@@ -518,6 +518,18 @@ class SchemaConverter(Converter):
                 assert result.keys().isdisjoint(value.keys()), result.keys() & value.keys()
                 result.update(value)
             else:
+                field_serialize_defaults = field_ctx.get_setting(SerializeDefaults)
+                if isinstance(field_ctx.datatype, AnnotatedTypeHint) and any(
+                    isinstance(m, SerializeDefaults) for m in field_ctx.datatype.metadata
+                ):
+                    serialize_defaults_setting = field_serialize_defaults
+                else:
+                    serialize_defaults_setting = schema_serialize_defaults or field_serialize_defaults
+                serialize_defaults = (
+                    serialize_defaults_setting
+                    if serialize_defaults_setting is not None
+                    else SerializeDefaults(self.serialize_defaults)
+                ).enabled
                 if serialize_defaults or not field.has_default() or field_ctx.value != field.get_default():
                     alias = self._get_alias_setting(field_ctx, field_name).aliases[0]
                     if remainder and remainder.enabled:
