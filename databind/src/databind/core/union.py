@@ -1,4 +1,4 @@
-""" Provides the interface and implementations for representing the members of a union type. """
+"""Provides the interface and implementations for representing the members of a union type."""
 
 import abc
 import dataclasses
@@ -13,10 +13,7 @@ from databind.core.utils import T
 
 
 def iter_entry_points(group: str) -> t.Iterator[EntryPoint]:
-    eps = entry_points()
-    if hasattr(eps, "select"):
-        return iter(eps.select(group=group))
-    return iter(eps.get(group, ()))
+    return iter(entry_points().select(group=group))
 
 
 __all__ = ["UnionMembers", "StaticUnionMembers", "EntrypointUnionMembers", "ImportUnionMembers", "ChainUnionMembers"]

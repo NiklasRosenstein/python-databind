@@ -1,14 +1,11 @@
 import typing as t
 
-import typing_extensions as te
-
 from databind.core.converter import Converter, DelegateToClassmethodConverter
 from databind.core.settings import ClassDecoratorSetting
 
 
-class ConverterSupplier(te.Protocol):
-    def __call__(self) -> Converter:
-        ...
+class ConverterSupplier(t.Protocol):
+    def __call__(self) -> Converter: ...
 
 
 class JsonConverter(ClassDecoratorSetting):

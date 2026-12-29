@@ -2,13 +2,11 @@ import dataclasses
 import datetime
 import decimal
 import enum
-import sys
 import typing as t
 import uuid
 from collections import namedtuple
 
 import pytest
-import typing_extensions as te
 from nr.date import duration
 
 from databind.core.context import Context, Direction
@@ -110,7 +108,7 @@ def test_enum_converter(direction: Direction) -> None:
     class Pet(enum.Enum):
         CAT = enum.auto()
         DOG = enum.auto()
-        LION: te.Annotated[int, Alias("KITTY")] = enum.auto()  # type: ignore[misc,assignment]
+        LION: t.Annotated[int, Alias("KITTY")] = enum.auto()  # type: ignore[misc,assignment]
 
     if direction == Direction.SERIALIZE:
         assert mapper.convert(direction, Pet.CAT, Pet) == "CAT"
@@ -252,8 +250,7 @@ def test__MappingConverter__cannot_deserialize_dict_without_key_value_annotation
 
 def test__MappingConverter__can_deserialize_dict_with_key_value_annotations() -> None:
     mapper = make_mapper([PlainDatatypeConverter(), MappingConverter()])
-    if sys.version_info[:2] >= (3, 10):
-        assert mapper.deserialize({"a": 1, "b": 2}, dict[str, int]) == {"a": 1, "b": 2}
+    assert mapper.deserialize({"a": 1, "b": 2}, dict[str, int]) == {"a": 1, "b": 2}
     assert mapper.deserialize({"a": 1, "b": 2}, t.Dict[str, int]) == {"a": 1, "b": 2}
 
 
@@ -319,7 +316,7 @@ def test_collection_converter(direction: Direction) -> None:
 def test_union_converter_nested(direction: Direction) -> None:
     mapper = make_mapper([UnionConverter(), PlainDatatypeConverter()])
 
-    hint = te.Annotated[t.Union[int, str], Union({"int": int, "str": str})]
+    hint = t.Annotated[t.Union[int, str], Union({"int": int, "str": str})]
     if direction == Direction.DESERIALIZE:
         assert mapper.convert(direction, {"type": "int", "int": 42}, hint) == 42
     else:
@@ -362,7 +359,7 @@ def test_union_converter_best_match_literal(direction: Direction) -> None:
 def test_union_converter_keyed(direction: Direction) -> None:
     mapper = make_mapper([UnionConverter(), PlainDatatypeConverter()])
 
-    th = te.Annotated[t.Union[int, str], Union({"int": int, "str": str}, style=Union.KEYED)]
+    th = t.Annotated[t.Union[int, str], Union({"int": int, "str": str}, style=Union.KEYED)]
     if direction == Direction.DESERIALIZE:
         assert mapper.convert(direction, {"int": 42}, th) == 42
     else:
@@ -373,7 +370,7 @@ def test_union_converter_keyed(direction: Direction) -> None:
 def test_union_converter_keyed_literal(direction: Direction) -> None:
     mapper = make_mapper([UnionConverter(), PlainDatatypeConverter(), LiteralConverter()])
 
-    th = te.Annotated[
+    th = t.Annotated[
         t.Union[int, t.Literal["hi"], t.Literal["bye"]],
         Union({"int": int, "HiType": t.Literal["hi"], "ByeType": t.Literal["bye"]}, style=Union.KEYED),
     ]
@@ -397,7 +394,7 @@ def test_union_converter_keyed_literal(direction: Direction) -> None:
 def test_union_converter_flat_plain_types_not_supported(direction: Direction) -> None:
     mapper = make_mapper([UnionConverter(), PlainDatatypeConverter()])
 
-    th = te.Annotated[t.Union[int, str], Union({"int": int, "str": str}, style=Union.FLAT)]
+    th = t.Annotated[t.Union[int, str], Union({"int": int, "str": str}, style=Union.FLAT)]
     if direction == Direction.DESERIALIZE:
         with pytest.raises(ConversionError) as excinfo:
             assert mapper.convert(direction, {"type": "int", "int": 42}, th)
@@ -414,22 +411,22 @@ def test_union_converter_flat_plain_types_not_supported(direction: Direction) ->
 # def test_schema_converter(direction: Direction):
 #     mapper = make_mapper([SchemaConverter(), PlainDatatypeConverter()])
 
-#     class Dict1(te.TypedDict):
-#         a: te.Annotated[int, Alias("afoo", "abar")] = 42
+#     class Dict1(t.TypedDict):
+#         a: t.Annotated[int, Alias("afoo", "abar")] = 42
 #         b: str
 
 #     @dataclasses.dataclass
 #     @typeapi.scoped  # Need this because we're defining the class with a forward reference in a function
 #     class Class2:
-#         a: te.Annotated["Dict1", Flattened()]  # The field "a" can be shadowed by a field of its own members
+#         a: t.Annotated["Dict1", Flattened()]  # The field "a" can be shadowed by a field of its own members
 #         c: int
 
-#     class Dict3(te.TypedDict):
-#         d: te.Annotated[Class2, Flattened()]
+#     class Dict3(t.TypedDict):
+#         d: t.Annotated[Class2, Flattened()]
 
 #     @dataclasses.dataclass
 #     class Class4:
-#         f: te.Annotated[Dict3, Flattened()]
+#         f: t.Annotated[Dict3, Flattened()]
 
 #     obj = Class4(Dict3(d=Class2(Dict1(a=42, b="Universe"), c=99)))
 #     serialized = {"afoo": 42, "b": "Universe", "c": 99}
@@ -481,7 +478,7 @@ def test_schema_converter_remainder_field(direction: Direction) -> None:
     @dataclasses.dataclass
     class A:
         a: int
-        b: te.Annotated[t.Dict[str, int], Remainder()]
+        b: t.Annotated[t.Dict[str, int], Remainder()]
 
     if direction == Direction.SERIALIZE:
         assert mapper.serialize(A(1, {"spam": 2}), A) == {"a": 1, "spam": 2}
@@ -502,7 +499,7 @@ def test_deserialize_as() -> None:
 
     @dataclasses.dataclass
     class MyClass:
-        a: te.Annotated[A, DeserializeAs(B)]
+        a: t.Annotated[A, DeserializeAs(B)]
 
     with pytest.raises(ConversionError) as excinfo:
         assert mapper.serialize(MyClass(A(1)), MyClass) == {"a": {"a": 1}}
@@ -513,7 +510,7 @@ def test_deserialize_as() -> None:
 
 Trace:
     $: TypeHint(converters_test.test_deserialize_as.<locals>.MyClass)
-    .a: TypeHint({te.Annotated[A, DeserializeAs(B)]})"""
+    .a: TypeHint({t.Annotated[A, DeserializeAs(B)]})"""
     )
 
     assert mapper.serialize(MyClass(B(2)), MyClass) == {"a": {"a": 2}}
@@ -549,13 +546,13 @@ def test_deserialize_and_serialize_literal_union() -> None:
         region: str
         name: str
         instance_id: str
-        provider: te.Literal["aws"] = "aws"
+        provider: t.Literal["aws"] = "aws"
 
     @dataclasses.dataclass
     class AzureMachine:
         resource_group: str
         name: str
-        provider: te.Literal["azure"] = "azure"
+        provider: t.Literal["azure"] = "azure"
 
     Machine = t.Union[AwsMachine, AzureMachine]
 
@@ -593,15 +590,15 @@ def test_json_converter_setting() -> None:
 
     assert load({"a": 42}, MyClass1) == "Oh HELLO"  # type: ignore[comparison-overlap]  # Non-overlapping equality check  # noqa: E501
     assert load({}, MyClass1) == "Oh HELLO"  # type: ignore[comparison-overlap]  # Non-overlapping equality check  # noqa: E501
-    assert load({}, te.Annotated[MyClass1, JsonConverter(MyConverter("I am better"))]) == "I am better"
+    assert load({}, t.Annotated[MyClass1, JsonConverter(MyConverter("I am better"))]) == "I am better"
 
     class AnotherClass:
-        ...
+        pass
 
     with pytest.raises(NoMatchingConverter):
         assert dump(None, AnotherClass)
 
-    assert dump(None, te.Annotated[AnotherClass, JsonConverter(MyConverter(42))]) == 42
+    assert dump(None, t.Annotated[AnotherClass, JsonConverter(MyConverter(42))]) == 42
 
     @dataclasses.dataclass
     class MyClass2:
@@ -609,8 +606,8 @@ def test_json_converter_setting() -> None:
 
     assert load({"a": 42}, MyClass1) == "Oh HELLO"  # type: ignore[comparison-overlap]  # Non-overlapping equality check  # noqa: E501
     assert load({"a": 42}, MyClass2) == MyClass2(42)
-    assert load({"a": 42}, te.Annotated[MyClass2, JsonConverter(MyConverter("foo"))]) == "foo"
-    assert load({"a": 42}, te.Annotated[MyClass2, JsonConverter(MyConverter(None, skip=True))]) == MyClass2(42)
+    assert load({"a": 42}, t.Annotated[MyClass2, JsonConverter(MyConverter("foo"))]) == "foo"
+    assert load({"a": 42}, t.Annotated[MyClass2, JsonConverter(MyConverter(None, skip=True))]) == MyClass2(42)
 
 
 def test_deserialize_tuple() -> None:

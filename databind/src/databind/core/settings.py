@@ -22,8 +22,7 @@ T_ClassDecoratorSetting = t.TypeVar("T_ClassDecoratorSetting", bound="ClassDecor
 class SettingsProvider(abc.ABC):
     """Interface for providing settings."""
 
-    def get_setting(self, context: "Context", setting_type: "t.Type[T_Setting]") -> "T_Setting | None":
-        ...
+    def get_setting(self, context: "Context", setting_type: "t.Type[T_Setting]") -> "T_Setting | None": ...
 
 
 class Settings(SettingsProvider):
@@ -478,7 +477,7 @@ class Union(ClassDecoratorSetting):
         self.nesting_key = nesting_key
 
     def __hash__(self) -> int:
-        return id(self)  # Needs to be hashable for Annotated[...] in Python 3.6
+        return id(self)  # Union members such as Optional[Annotated[T, ...]] must be hashable.
 
     @staticmethod
     def register(extends: type, name: t.Optional[str] = None) -> t.Callable[[t.Type[T]], t.Type[T]]:

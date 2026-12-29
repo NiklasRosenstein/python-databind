@@ -1,7 +1,6 @@
 import dataclasses
 import typing as t
 
-import typing_extensions as te
 from typeapi import TypeHint
 
 from databind.core.schema import (
@@ -31,7 +30,7 @@ def test_convert_to_schema_dataclass() -> None:
         A,
         A,
     )
-    assert convert_to_schema(TypeHint(te.Annotated[A, 42])) == Schema(
+    assert convert_to_schema(TypeHint(t.Annotated[A, 42])) == Schema(
         {
             "a": Field(TypeHint(int)),
             "b": Field(TypeHint(str)),
@@ -44,7 +43,7 @@ def test_convert_to_schema_dataclass() -> None:
 
 def test_convert_to_schema_typed_dict() -> None:
     # Test typed dict detection
-    class Movie(te.TypedDict):
+    class Movie(t.TypedDict):
         name: str
         year: int
 
@@ -59,21 +58,21 @@ def test_convert_to_schema_typed_dict() -> None:
 
 
 def test_get_fields_expanded() -> None:
-    class Dict1(te.TypedDict):
+    class Dict1(t.TypedDict):
         a: int
         b: str
 
     @dataclasses.dataclass
     class Class2:
-        a: te.Annotated[Dict1, Flattened()]  # The field "a" can be shadowed by a field of its own members
+        a: t.Annotated[Dict1, Flattened()]  # The field "a" can be shadowed by a field of its own members
         c: int
 
-    class Dict3(te.TypedDict):
-        d: te.Annotated[Class2, Flattened()]
+    class Dict3(t.TypedDict):
+        d: t.Annotated[Class2, Flattened()]
 
     @dataclasses.dataclass
     class Class4:
-        f: te.Annotated[Dict3, Flattened()]
+        f: t.Annotated[Dict3, Flattened()]
 
     schema = convert_to_schema(TypeHint(Dict1))
     assert get_fields_expanded(schema) == {}
@@ -132,12 +131,12 @@ def test_convert_dataclass_to_schema_simple() -> None:
 #     @typeapi.scoped
 #     class B:
 #         a: "A"
-#         b: "te.Annotated[A, 42]"
+#         b: "t.Annotated[A, 42]"
 
 #     assert convert_dataclass_to_schema(B) == Schema(
 #         {
 #             "a": Field(TypeHint(A)),
-#             "b": Field(TypeHint(te.Annotated[A, 42])),
+#             "b": Field(TypeHint(t.Annotated[A, 42])),
 #         },
 #         B,
 #         B,
@@ -148,13 +147,13 @@ def test_convert_dataclass_to_schema_with_defaults() -> None:
     @dataclasses.dataclass
     class A:
         a: int = 42
-        b: te.Annotated[int, Required()] = 42
+        b: t.Annotated[int, Required()] = 42
         c: str = dataclasses.field(default_factory=str)
 
     assert convert_dataclass_to_schema(A) == Schema(
         {
             "a": Field(TypeHint(int), False, 42),
-            "b": Field(TypeHint(te.Annotated[int, Required()]), True, 42),
+            "b": Field(TypeHint(t.Annotated[int, Required()]), True, 42),
             "c": Field(TypeHint(str), False, default_factory=str),
         },
         A,
@@ -166,21 +165,21 @@ def test_convert_dataclass_with_optional_field_has_none_as_default() -> None:
     @dataclasses.dataclass
     class A:
         a: t.Optional[int]
-        c: te.Annotated[t.Optional[int], "foo"]
-        e: te.Annotated[t.Optional[int], Required()]
+        c: t.Annotated[t.Optional[int], "foo"]
+        e: t.Annotated[t.Optional[int], Required()]
 
         b: t.Optional[int] = 42
-        d: te.Annotated[t.Optional[int], "foo"] = 42
-        f: te.Annotated[t.Optional[int], Required()] = 42
+        d: t.Annotated[t.Optional[int], "foo"] = 42
+        f: t.Annotated[t.Optional[int], Required()] = 42
 
     assert convert_dataclass_to_schema(A) == Schema(
         {
             "a": Field(TypeHint(t.Optional[int]), False, None),
-            "c": Field(TypeHint(te.Annotated[t.Optional[int], "foo"]), False, None),
-            "e": Field(TypeHint(te.Annotated[t.Optional[int], Required()]), True),
+            "c": Field(TypeHint(t.Annotated[t.Optional[int], "foo"]), False, None),
+            "e": Field(TypeHint(t.Annotated[t.Optional[int], Required()]), True),
             "b": Field(TypeHint(t.Optional[int]), False, 42),
-            "d": Field(TypeHint(te.Annotated[t.Optional[int], "foo"]), False, 42),
-            "f": Field(TypeHint(te.Annotated[t.Optional[int], Required()]), True, 42),
+            "d": Field(TypeHint(t.Annotated[t.Optional[int], "foo"]), False, 42),
+            "f": Field(TypeHint(t.Annotated[t.Optional[int], Required()]), True, 42),
         },
         A,
         A,
@@ -385,7 +384,7 @@ def test_convert_dataclass_with_mapping_member() -> None:
 
 
 def test_convert_typed_dict_to_schema_total() -> None:
-    class Movie(te.TypedDict):
+    class Movie(t.TypedDict):
         name: str
         year: int = 42  # type: ignore[misc]  # Right hand side values are not supported in TypedDict
 
@@ -400,7 +399,7 @@ def test_convert_typed_dict_to_schema_total() -> None:
 
 
 def test_convert_typed_dict_to_schema_functional() -> None:
-    Movie = te.TypedDict("Movie", {"name": str, "year": int})
+    Movie = t.TypedDict("Movie", {"name": str, "year": int})
     Movie.year = 42  # type: ignore[attr-defined]  # Type[Movie] has no attribute 'year'
     assert convert_typed_dict_to_schema(Movie) == Schema(
         {
@@ -413,7 +412,7 @@ def test_convert_typed_dict_to_schema_functional() -> None:
 
 
 def test_convert_typed_dict_to_schema_not_total() -> None:
-    class Movie(te.TypedDict, total=False):
+    class Movie(t.TypedDict, total=False):
         name: str
         year: int
 
@@ -428,16 +427,16 @@ def test_convert_typed_dict_to_schema_not_total() -> None:
 
 
 def test_convert_typed_dict_with_optional_field_has_none_as_default() -> None:
-    class A(te.TypedDict, total=False):
+    class A(t.TypedDict, total=False):
         a: t.Optional[int]
-        c: te.Annotated[t.Optional[int], "foo"]
-        e: te.Annotated[t.Optional[int], Required()]
+        c: t.Annotated[t.Optional[int], "foo"]
+        e: t.Annotated[t.Optional[int], Required()]
 
     assert convert_typed_dict_to_schema(A) == Schema(
         {
             "a": Field(TypeHint(t.Optional[int]), False, None),
-            "c": Field(TypeHint(te.Annotated[t.Optional[int], "foo"]), False, None),
-            "e": Field(TypeHint(te.Annotated[t.Optional[int], Required()]), False),
+            "c": Field(TypeHint(t.Annotated[t.Optional[int], "foo"]), False, None),
+            "e": Field(TypeHint(t.Annotated[t.Optional[int], Required()]), False),
         },
         A,
         A,

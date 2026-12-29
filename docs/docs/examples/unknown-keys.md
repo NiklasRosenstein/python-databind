@@ -33,7 +33,7 @@ assert load({"a": 42, "b": "ignored"}, MyClass) == MyClass(42)
 from dataclasses import dataclass
 from databind.core import ExtraKeys
 from databind.json import load
-from typing_extensions import Annotated
+from typing import Annotated
 
 @dataclass
 class Sub:

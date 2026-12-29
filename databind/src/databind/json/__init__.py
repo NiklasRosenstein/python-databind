@@ -1,13 +1,14 @@
-""" The #databind.json package implements the capabilities to bind JSON payloads to objects and the reverse. """
+"""The #databind.json package implements the capabilities to bind JSON payloads to objects and the reverse."""
 
 import json
 import typing as t
 
+from databind import core
 from databind.core import ObjectMapper, Setting, Settings
 from databind.json.module import JsonModule
 from databind.json.settings import JsonConverter
 
-__version__ = "4.5.2"
+__version__ = core.__version__
 __all__ = [
     "dump",
     "dumps",
@@ -43,8 +44,7 @@ def load(
     type_: "t.Type[T]",
     filename: "str | None" = None,
     settings: "t.List[Setting] | None" = None,
-) -> T:
-    ...
+) -> T: ...
 
 
 @t.overload
@@ -53,8 +53,7 @@ def load(
     type_: t.Any,
     filename: "str | None" = None,
     settings: "t.List[Setting] | None" = None,
-) -> t.Any:
-    ...
+) -> t.Any: ...
 
 
 def load(
@@ -72,8 +71,7 @@ def loads(
     type_: "t.Type[T]",
     filename: "str | None" = None,
     settings: "t.List[Setting] | None" = None,
-) -> T:
-    ...
+) -> T: ...
 
 
 @t.overload
@@ -82,8 +80,7 @@ def loads(
     type_: t.Any,
     filename: "str | None" = None,
     settings: "t.List[Setting] | None" = None,
-) -> t.Any:
-    ...
+) -> t.Any: ...
 
 
 def loads(

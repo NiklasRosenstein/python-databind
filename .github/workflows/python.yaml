@@ -6,20 +6,17 @@ on:
 
 jobs:
   test:
-    # Not ubuntu-latest: actions/setup-python has no Python 3.9 build for Ubuntu 26.04.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
-    continue-on-error: ${{ matrix.python-version == '3.15' }}
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-    - uses: actions/checkout@v4
-    - uses: astral-sh/setup-uv@v5
-    - uses: actions/setup-python@v5
+    - uses: actions/checkout@v7
+    - uses: astral-sh/setup-uv@v10.4.2
+    - uses: actions/setup-python@v7
       with:
         python-version: "${{ matrix.python-version }}"
-        allow-prereleases: true
-    - run: uv sync --group dev
+    - run: uv sync --locked --group dev
     - run: uv run pytest databind/src/ -vv
     - run: uv run black --check --config pyproject.toml databind/src/
     - run: uv run isort --check-only databind/src/
@@ -31,13 +28,13 @@ jobs:
   documentation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
-      - run: uv sync --group docs
+      - run: uv sync --locked --group docs
       - run: cd docs && uv run mkdocs build --site-dir _site
-      - uses: JamesIves/github-pages-deploy-action@4.1.4
+      - uses: JamesIves/github-pages-deploy-action@v4.9.0
         with: { branch: gh-pages, folder: docs/_site, ssh-key: "${{ secrets.DEPLOY_KEY }}" }
         if: github.ref == 'refs/heads/develop'
 
@@ -52,12 +49,12 @@ jobs:
           - { name: "databind.core", artifact: "dist-databind-core" }
           - { name: "databind.json", artifact: "dist-databind-json" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: uv build --package ${{ matrix.package.name }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.package.artifact }}
           path: dist/
@@ -69,11 +66,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: dist-databind, path: dist/databind }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: dist-databind-core, path: dist/databind-core }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: dist-databind-json, path: dist/databind-json }
       - uses: pypa/gh-action-pypi-publish@release/v1
         with: { packages-dir: dist/databind }
@@ -88,7 +85,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Generate release notes
         id: notes
         run: |

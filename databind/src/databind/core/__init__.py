@@ -1,4 +1,4 @@
-__version__ = "4.5.2"
+from importlib import metadata
 
 from .context import Context, Direction, Location, format_context_trace
 from .converter import ConversionError, Converter, DelegateToClassmethodConverter, Module, NoMatchingConverter
@@ -34,6 +34,11 @@ from .settings import (
     get_class_settings,
     get_highest_setting,
 )
+
+try:
+    __version__ = metadata.version("databind")
+except metadata.PackageNotFoundError:
+    __version__ = "unknown"
 
 __all__ = [
     "Alias",
