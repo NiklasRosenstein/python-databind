@@ -32,5 +32,5 @@ Converters are usually only interested in the first instance of any setting type
 
 ## Notes about implementing custom settings
 
-To support Python 3.6, `typing_extensions.Annotated` metadata must be hashable. As such, settings that you want users
-to be able to pass into annotated type hints in Python 3.6 must support hashing (identity hashing is often sufficient).
+Use hashable settings when an `Annotated` type appears inside a union such as `Annotated[int, MySetting()] | None`.
+Python can hash the annotated type only if all its metadata is hashable.

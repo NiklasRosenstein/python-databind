@@ -13,6 +13,7 @@ following default arguments.
 import dataclasses
 import typing as t
 from dataclasses import (
+    KW_ONLY,
     MISSING,
     Field,
     FrozenInstanceError,
@@ -32,7 +33,7 @@ __all__ = [
     # dataclasses API
     "dataclass",
     "field",
-    "fields",
+    "KW_ONLY",
     "Field",
     "FrozenInstanceError",
     "InitVar",

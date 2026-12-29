@@ -1,6 +1,7 @@
 import dataclasses
 import sys
 import typing as t
+from types import GenericAlias
 
 from typeapi import (
     AnnotatedTypeHint,
@@ -14,11 +15,6 @@ from typeapi import (
 )
 
 from databind.core.utils import NotSet
-
-if sys.version_info[:2] <= (3, 8):
-    GenericAlias = t.Any
-else:
-    from types import GenericAlias
 
 if t.TYPE_CHECKING:
     Constructor = t.Callable[..., t.Any]
@@ -224,12 +220,8 @@ def convert_dataclass_to_schema(dataclass_type: t.Union[type, GenericAlias, Clas
 
                 field_hint = TypeHint(field.type, field_origin[field.name]).evaluate().parameterize(parameter_map)
 
-                # NOTE(NiklasRosenstein): In Python 3.6, Mypy complains about "Callable does not accept self argument",
-                #       but we also cannot ignore it because of warn_unused_ignores.
-                _field_default_factory = getattr(field, "default_factory")
-
                 default = NotSet.Value if field.default == MISSING else field.default
-                default_factory = NotSet.Value if _field_default_factory == MISSING else _field_default_factory
+                default_factory = NotSet.Value if field.default_factory == MISSING else field.default_factory
                 has_default = default != NotSet.Value or default_factory != NotSet.Value
                 required = _is_required(field_hint, not has_default)
 
@@ -272,8 +264,7 @@ def convert_typed_dict_to_schema(typed_dict: t.Union[TypedDictProtocol, t.Type[t
 
         Be aware that right-hand side values on #typing.TypedDict classes are not allowed by Mypy.
 
-        Also note that #typing.TypedDict cannot be mixed with #typing.Generic, so keys with a generic type in the
-        typed dict are not possible (state: 2022-03-17, Python 3.10.2).
+        Type arguments on generic #typing.TypedDict classes are not substituted into field types.
 
     !!! todo
 

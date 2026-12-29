@@ -3,20 +3,14 @@
 
 Reads `.changelog/*.toml` files (excluding `_unreleased.toml` if empty),
 sorts by version descending, and outputs markdown to stdout.
-
-Replaces `slap changelog format --markdown --all`.
 """
 
 from __future__ import annotations
 
 import re
 import sys
+import tomllib
 from pathlib import Path
-
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib  # type: ignore[no-redefine]
 
 ROOT = Path(__file__).resolve().parent.parent
 CHANGELOG_DIR = ROOT / ".changelog"

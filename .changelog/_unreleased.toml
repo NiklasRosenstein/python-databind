@@ -1,0 +1,9 @@
+[[entries]]
+id = "4182ba19-89e1-45d0-bedd-239001f8eed1"
+type = "breaking change"
+description = "Databind requires Python 3.11 or newer."
+
+[[entries]]
+id = "44fcf19e-556f-4aea-992f-b9bacf00d476"
+type = "fix"
+description = "databind.core and databind.json report the installed databind version through __version__."
