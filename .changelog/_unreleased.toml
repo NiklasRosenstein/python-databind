@@ -1,5 +1,0 @@
-[[entries]]
-id = "103c98b0-e9e4-4b25-9a69-97bf4a9923fd"
-type = "fix"
-description = "Fix #74: Allow numeric and boolean values to match later union members when a collection type comes first."
-author = "@kaltistboris"
