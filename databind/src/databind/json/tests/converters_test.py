@@ -64,6 +64,9 @@ def test_plain_datatype_converter(direction: Direction) -> None:
 
     assert mapper.convert(direction, "foobar", str) == "foobar"
     assert mapper.convert(direction, 42, int) == 42
+    assert mapper.convert(direction, 42.0, int) == 42
+    with pytest.raises(ConversionError):
+        mapper.convert(direction, 42.5, int)
     with pytest.raises(ConversionError):
         assert mapper.convert(direction, "42", int)
 
@@ -292,7 +295,7 @@ def test_collection_converter(direction: Direction) -> None:
     assert mapper.convert(direction, [1, 2, 3], t.MutableSequence[int]) == [1, 2, 3]
     assert mapper.convert(direction, [1, 2, 3], t.List[int]) == [1, 2, 3]
     with pytest.raises(ConversionError):
-        assert mapper.convert(direction, 1, t.Mapping[int, str])
+        mapper.convert(direction, 1, t.List[int])
 
     T = t.TypeVar("T")
 
@@ -331,6 +334,17 @@ def test_union_converter_best_match(direction: Direction) -> None:
         assert mapper.convert(direction, 42, t.Union[int, str]) == 42
     else:
         assert mapper.convert(direction, 42, t.Union[int, str]) == 42
+
+
+@pytest.mark.parametrize("direction", (Direction.SERIALIZE, Direction.DESERIALIZE))
+@pytest.mark.parametrize("value", (42, 42.5, True))
+def test_union_converter_best_match_after_collection(direction: Direction, value: t.Any) -> None:
+    mapper = make_mapper([JsonModule()])
+    hint = t.Union[t.List[int], int, float, bool]
+
+    result = mapper.convert(direction, value, hint)
+    assert result == value
+    assert type(result) is type(value)
 
 
 @pytest.mark.parametrize("direction", (Direction.SERIALIZE, Direction.DESERIALIZE))
